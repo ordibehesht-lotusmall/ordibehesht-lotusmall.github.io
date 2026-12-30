@@ -1,7 +1,7 @@
 (() => {
   const { TYPES, QUESTIONS, score, phone } = QUIZ, C = window.QUIZ_CONFIG || {};
   const app = document.getElementById("app");
-  const COLORS = ["#C9264E", "#0F6E78", "#F6C445", "#1F4E9E", "#4A2C6F", "#2F8F4E", "#F28C28", "#17302B"];
+  const COLORS = ["#B54E33", "#00696B", "#EDBF5E", "#64703F", "#D98795", "#3F6F7A", "#C98A3C", "#20403E"];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   // حافظه‌ی مرورگر ممکن است بسته باشد؛ سایت بدون آن هم کار می‌کند.
   const store = {
@@ -21,12 +21,10 @@
     `<i class="${i < n ? "on" : ""}" style="height:${[30, 36, 26, 33, 28, 36, 31, 34][i]}px;${i < n ? "background:" + COLORS[i] : ""}"></i>`).join("")}</div>`;
 
   function start() {
-    const w = [58, 74, 66, 82, 70, 88, 80, 94], sh = [6, -12, 10, -4, 14, -8, 4, 0];
     show(`<section class="start"><h1 tabindex="-1">تو کدام تیپ کتاب‌خوانی؟</h1>
       <p>هشت سؤال کوتاه، هفت تیپ، و چند کتاب که به تو می‌خورد. جواب درست و غلط ندارد؛ نزدیک‌ترین گزینه را بزن.</p>
       <button class="go">شروع کنیم</button>
-      <div class="pile" aria-hidden="true">${w.map((x, i) => `<i style="width:${x}%;left:${sh[i]}px;background:${COLORS[i]};animation-delay:${(7 - i) * 70}ms"></i>`).join("")}</div>
-      <div class="ground"></div></section>`);
+      <img class="hero" src="img/hero.jpg" width="941" height="1040" alt="کتاب اردیبهشت"></section>`);
     app.querySelector(".go").onclick = () => { answers = []; covers = null; question(0); };
   }
 
@@ -37,9 +35,8 @@
       for (let i = 6; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [covers[i], covers[j]] = [covers[j], covers[i]]; }
     }
     show(`<div class="top">${shelf(n)}<button class="back">${n ? "سؤال قبلی" : "برگشت"}</button></div><h2 tabindex="-1">${Q.q}</h2>` + (Q.covers
-      ? `<div class="covers">${covers.map(t => `<button class="cover" data-t="${t.id}" style="background-image:url(img/${t.id}.svg);color:${t.ink}"><span>${t.cover}</span></button>`).join("")}</div>`
+      ? `<div class="covers">${covers.map(t => `<button class="cover" data-t="${t.id}" style="background-image:url(img/${t.id}-cover.jpg);--c:${BG[t.id]}"><span>${t.cover}</span></button>`).join("")}</div>`
       : `<div class="spines">${Q.a.map(([x, t]) => `<button class="spine" data-t="${t}">${x}</button>`).join("")}<div class="ground"></div></div>`));
-    if (Q.covers) app.querySelectorAll(".cover").forEach(b => { b.firstChild.style.background = BG[b.dataset.t]; });
     app.querySelector(".back").onclick = () => n ? question(n - 1) : start();
     app.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
       if (busy) return; busy = true;
@@ -48,7 +45,7 @@
       setTimeout(() => n < 7 ? question(n + 1) : form(), 240);
     });
   }
-  const BG = { dreamer: "#4A2C6F", adventurer: "#F28C28", philosopher: "#1F4E9E", timetraveler: "#0F6E78", builder: "#1B5E35", empath: "#F48FA8", explorer: "#12284F" };
+  const BG = { dreamer: "#A8485A", adventurer: "#B54E33", philosopher: "#8A6420", timetraveler: "#00696B", builder: "#64703F", empath: "#9A4A5C", explorer: "#2F5F6A" };
 
   function form() {
     show(`<div class="top">${shelf(8)}<button class="back">سؤال قبلی</button></div>
@@ -105,7 +102,7 @@
   }
 
   function result(t) {
-    const src = `img/${t.id}.jpg`;
+    const src = `img/${t.id}.jpg?v=2`;
     show(`<section class="result" style="--c:${BG[t.id]}">
       <img src="${src}" width="1080" height="1920" tabindex="-1" alt="تیپ کتاب‌خوانی تو: ${t.name}. ${t.text}">
       <button class="go wide" id="share" hidden>عکس را بفرست یا استوری کن</button>
@@ -114,6 +111,7 @@
       ${C.DISCOUNT_CODE ? `<h2>کد تخفیف ${esc(C.DISCOUNT_PERCENT)} درصدی تو</h2><span class="code">${esc(C.DISCOUNT_CODE)}</span>` : ""}
       <h2>با این‌ها شروع کن</h2><p>قفسه‌ی تو: ${t.shelf}</p>
       <ul>${t.books.map(([b, a]) => `<li><b>${b}</b>${a === "سعدی" ? "" : `<span>${a}</span>`}</li>`).join("")}</ul>
+      ${C.INSTAGRAM ? `<h2>ما را دنبال کن</h2><a class="insta" href="https://www.instagram.com/${encodeURIComponent(C.INSTAGRAM)}/" target="_blank" rel="noopener"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5.8"/><circle cx="12" cy="12" r="4.7"/><circle cx="17.6" cy="6.4" r="1.25" fill="currentColor" stroke="none"/></svg>@${esc(C.INSTAGRAM)}</a>` : ""}
       </section><button class="back again">از اول جواب می‌دهم</button>`);
     app.querySelector(".again").onclick = () => { answers = []; store.set("quiz-answers", []); store.set("quiz-done", null); start(); };
     fetch(src).then(r => r.blob()).then(b => {
